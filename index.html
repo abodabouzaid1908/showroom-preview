@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موليير أوتو | المعرض</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0c; --ink:#f4f1ea; --muted:#a9a49a; --gold:#c9a45c; --gold-2:#e6c987;
+  --line:rgba(255,255,255,.12); --glass:rgba(14,14,16,.55);
+  --head:"Alexandria",system-ui,sans-serif; --body:"IBM Plex Sans Arabic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .8s ease,visibility .8s}
+#loader.done{opacity:0;visibility:hidden}
+.ld{text-align:center}
+.ld-brand{font-family:var(--head);font-weight:800;font-size:clamp(28px,4vw,44px);letter-spacing:.02em}
+.ld-sub{color:var(--muted);font-size:13px;letter-spacing:.3em;margin-top:6px;direction:ltr}
+.ld-bar{width:220px;height:2px;background:var(--line);margin:28px auto 10px;overflow:hidden;border-radius:2px}
+.ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width .2s}
+.ld-pct{font-family:var(--head);color:var(--muted);font-size:12px}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;inset-inline:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(16px,4vw,56px);transition:background .4s,backdrop-filter .4s}
+nav.solid{background:rgba(11,11,12,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-family:var(--head);font-weight:800;font-size:20px}
+.brand span{font-size:10px;letter-spacing:.35em;color:var(--gold);direction:ltr;text-align:end}
+.links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
+.links a:hover{color:var(--ink)}
+.cta{border:1px solid var(--gold);color:var(--gold-2);padding:9px 18px;border-radius:999px;font-size:13px;transition:background .3s,color .3s}
+.cta:hover{background:var(--gold);color:#111}
+
+/* ---------- tour ---------- */
+#tour{position:relative;height:1000vh}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shade{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(to left, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 38%, rgba(0,0,0,0) 60%),
+    linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,0) 30%),
+    radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%);
+  transition:opacity .6s}
+
+.scene{position:absolute;inset-inline-start:clamp(16px,6vw,96px);top:50%;transform:translateY(calc(-50% + 24px));max-width:520px;opacity:0;visibility:hidden;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),visibility .7s}
+.scene.on{opacity:1;visibility:visible;transform:translateY(-50%)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold-2);font-size:13px;letter-spacing:.08em;margin-bottom:18px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
+h1{font-family:var(--head);font-weight:800;font-size:clamp(44px,7vw,104px);line-height:1;letter-spacing:-.01em}
+h1 small{display:block;font-weight:300;font-size:.32em;color:var(--muted);margin-top:18px;letter-spacing:0}
+.enter{margin-top:36px;display:inline-flex;align-items:center;gap:14px;background:var(--gold);color:#111;font-family:var(--head);font-weight:700;font-size:16px;padding:16px 28px;border-radius:999px;border:0;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.enter:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(201,164,92,.35)}
+.enter svg{transition:transform .25s}
+.enter:hover svg{transform:translateX(-4px)}
+
+.car-card{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px;padding:28px 30px;width:min(420px,88vw)}
+.car-card .make{color:var(--gold-2);font-size:13px;letter-spacing:.2em;direction:ltr;text-align:end}
+.car-card h2{font-family:var(--head);font-weight:700;font-size:clamp(28px,3vw,40px);line-height:1.15;margin:6px 0 4px}
+.car-card .en{direction:ltr;text-align:end;color:var(--muted);font-size:14px}
+.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin:22px 0}
+.specs div{background:rgba(11,11,12,.6);padding:14px 10px;text-align:center}
+.specs b{display:block;font-family:var(--head);font-weight:700;font-size:22px;direction:ltr}
+.specs span{font-size:11px;color:var(--muted)}
+.row{display:flex;gap:10px}
+.btn{flex:1;text-align:center;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:500;border:1px solid var(--line);transition:background .25s,border-color .25s}
+.btn:hover{border-color:var(--gold)}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e}
+.btn.wa:hover{background:#25a85c}
+.demo{display:inline-block;margin-top:14px;font-size:11px;color:var(--muted);opacity:.75}
+
+.walk{text-align:start}
+.walk p{color:var(--muted);font-size:17px;line-height:1.8;max-width:380px;margin-top:14px}
+.walk h2{font-family:var(--head);font-weight:700;font-size:clamp(32px,4vw,56px);line-height:1.1}
+
+/* rail */
+.rail{position:absolute;inset-inline-end:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:22px;z-index:5}
+.rail button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;flex-direction:row-reverse;color:var(--muted);font-size:12px}
+.rail i{width:8px;height:8px;border-radius:50%;border:1px solid var(--muted);transition:all .3s}
+.rail button.on{color:var(--ink)}
+.rail button.on i{background:var(--gold);border-color:var(--gold);transform:scale(1.3)}
+.rail span{opacity:0;transition:opacity .3s}
+.rail button:hover span,.rail button.on span{opacity:1}
+
+.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:12px;transition:opacity .4s}
+.hint i{width:1px;height:44px;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+.progress{position:absolute;bottom:0;inset-inline:0;height:2px;background:transparent}
+.progress i{display:block;height:100%;width:0;background:var(--gold);margin-inline-start:0}
+
+/* ---------- inventory ---------- */
+section.block{padding:clamp(80px,12vw,160px) clamp(16px,6vw,96px);position:relative;background:var(--bg)}
+.head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+.head h2{font-family:var(--head);font-weight:800;font-size:clamp(36px,5vw,72px);line-height:1}
+.head p{color:var(--muted);max-width:380px;line-height:1.8}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.filters button{all:unset;cursor:pointer;padding:9px 18px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);transition:all .25s}
+.filters button.on,.filters button:hover{color:#111;background:var(--gold);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:#141416;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .3s}
+.card:hover{transform:translateY(-6px);border-color:rgba(201,164,92,.5)}
+.card .ph{aspect-ratio:4/5;overflow:hidden;background:#1b1b1e}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.05)}
+.card .bd{padding:18px 20px 20px}
+.card .tag{font-size:11px;color:var(--gold-2);letter-spacing:.15em;direction:ltr;text-align:end}
+.card h3{font-family:var(--head);font-weight:700;font-size:20px;margin:4px 0 12px}
+.card .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.card .meta b{color:var(--ink);font-weight:500}
+.card.hide{display:none}
+
+/* ---------- visit ---------- */
+.visit{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center}
+.visit .ph{border-radius:20px;overflow:hidden;aspect-ratio:16/10}
+.visit .ph img{width:100%;height:100%;object-fit:cover}
+.visit h2{font-family:var(--head);font-weight:800;font-size:clamp(32px,4.5vw,60px);line-height:1.05;margin-bottom:22px}
+.info{display:grid;gap:14px;margin:28px 0}
+.info div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--muted)}
+.info b{color:var(--ink);font-weight:500}
+footer{padding:28px clamp(16px,6vw,96px);border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:860px){
+  .links{display:none}
+  .visit{grid-template-columns:1fr}
+  .scene{inset-inline:16px;max-width:none;top:auto;bottom:90px;transform:translateY(24px)}
+  .scene.on{transform:none}
+  .shade{background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.3) 45%,rgba(0,0,0,.15) 100%)}
+  .rail{display:none}
+  .hint{display:none}
+  .car-card{width:100%;padding:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene,.card,.card .ph img{transition:opacity .3s}
+  .hint i{animation:none}
+}
+</style>
+<style>
+.shade{background:
+  linear-gradient(to left, rgba(10,8,14,.55) 0%, rgba(10,8,14,.15) 34%, rgba(0,0,0,0) 55%),
+  linear-gradient(to top, rgba(10,8,14,.45), rgba(0,0,0,0) 26%)}
+.card .ph{background:#1a1a1d;aspect-ratio:4/3}
+.ld-sub2{color:var(--muted);font-size:12px;margin-top:8px}
+@media (max-width:860px){
+  .shade{background:linear-gradient(to top,rgba(10,8,14,.8) 0%,rgba(10,8,14,.2) 45%,rgba(0,0,0,0) 100%)}
+}
+footer .credits{flex-basis:100%;font-size:11px;opacity:.7;line-height:1.7}
+footer .credits a{text-decoration:underline}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ld">
+    <div class="ld-brand">موليير أوتو</div>
+    <div class="ld-sub">MULLINER AUTO</div>
+    <div class="ld-bar"><i id="ldBar" style="width:35%"></i></div>
+    <div class="ld-sub2">جاري تجهيز المعرض…</div>
+  </div>
+</div>
+
+<nav id="nav">
+  <a href="#tour" class="brand"><b>موليير أوتو</b><span>MULLINER AUTO</span></a>
+  <div class="links">
+    <a href="#tour" data-go="0">المعرض</a>
+    <a href="#cars">السيارات</a>
+    <a href="#visit">زورنا</a>
+  </div>
+  <a class="cta" href="#visit">احجز زيارة</a>
+</nav>
+
+<section id="tour">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="shade"></div>
+
+    <div class="scene" data-from="0" data-to="0.065">
+      <div class="eyebrow">الدوحة، قطر</div>
+      <h1>موليير أوتو<small>لتجارة السيارات الجديدة والمستعملة</small></h1>
+      <button class="enter" data-go="1">
+        ادخل المعرض
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="scene" data-from="0.28" data-to="0.41">
+      <div class="car-card">
+        <div class="make">McLAREN</div>
+        <h2>ماكلارين 765LT سبايدر</h2>
+        <div class="en">McLaren 765LT Spider</div>
+        <div class="specs">
+          <div><b>765</b><span>حصان</span></div>
+          <div><b>2.8s</b><span>0–100 كم/س</span></div>
+          <div><b>330</b><span>السرعة القصوى</span></div>
+        </div>
+        <div class="row"><a class="btn wa" href="#visit">استفسر واتساب</a><a class="btn" href="#cars">التفاصيل</a></div>
+        <span class="demo">* بيانات تجريبية للنموذج</span>
+      </div>
+    </div>
+
+    <div class="scene walk" data-from="0.47" data-to="0.56">
+      <div class="eyebrow">أهلًا بيك جوه</div>
+      <h2>كل عربية هنا<br>ليها حكاية</h2>
+      <p>كمّل لتحت وامشي في المعرض كأنك موجود فيه. هتقف عند كل عربية وتشوف تفاصيلها.</p>
+    </div>
+
+    <div class="scene" data-from="0.61" data-to="0.73">
+      <div class="car-card">
+        <div class="make">PORSCHE</div>
+        <h2>بورشه 911 كاريرا</h2>
+        <div class="en">Porsche 911 Carrera</div>
+        <div class="specs">
+          <div><b>385</b><span>حصان</span></div>
+          <div><b>4.2s</b><span>0–100 كم/س</span></div>
+          <div><b>293</b><span>السرعة القصوى</span></div>
+        </div>
+        <div class="row"><a class="btn wa" href="#visit">استفسر واتساب</a><a class="btn" href="#cars">التفاصيل</a></div>
+        <span class="demo">* بيانات تجريبية للنموذج</span>
+      </div>
+    </div>
+
+    <div class="scene" data-from="0.87" data-to="1.01">
+      <div class="car-card">
+        <div class="make">FERRARI</div>
+        <h2>فيراري بوروسانجوي</h2>
+        <div class="en">Ferrari Purosangue</div>
+        <div class="specs">
+          <div><b>725</b><span>حصان</span></div>
+          <div><b>3.3s</b><span>0–100 كم/س</span></div>
+          <div><b>V12</b><span>المحرك</span></div>
+        </div>
+        <div class="row"><a class="btn wa" href="#visit">استفسر واتساب</a><a class="btn" href="#cars">كل السيارات</a></div>
+        <span class="demo">* بيانات تجريبية للنموذج</span>
+      </div>
+    </div>
+
+    <div class="rail" id="rail">
+      <button data-go="0"><i></i><span>الواجهة</span></button>
+      <button data-go="1"><i></i><span>ماكلارين</span></button>
+      <button data-go="2"><i></i><span>بورشه</span></button>
+      <button data-go="3"><i></i><span>فيراري</span></button>
+    </div>
+
+    <div class="hint" id="hint"><span>انزل عشان تدخل</span><i></i></div>
+    <div class="progress"><i id="prog"></i></div>
+  </div>
+</section>
+
+<section class="block" id="cars">
+  <div class="head">
+    <h2>السيارات<br>المتاحة</h2>
+    <p>العربيات دي موجودة دلوقتي في المعرض. اختار اللي عاجباك وكلمنا نحجزلك معاينة.</p>
+  </div>
+  <div class="filters" id="filters">
+    <button class="on" data-f="all">الكل</button>
+    <button data-f="sport">رياضية</button>
+    <button data-f="suv">SUV</button>
+  </div>
+  <div class="grid">
+    <article class="card" data-t="sport">
+      <div class="ph"><img data-car="mclaren" alt="ماكلارين برتقالي"></div>
+      <div class="bd"><div class="tag">McLAREN</div><h3>765LT سبايدر</h3>
+        <div class="meta"><span>اللون <b>برتقالي</b></span><span><b>تواصل للسعر</b></span></div></div>
+    </article>
+    <article class="card" data-t="suv">
+      <div class="ph"><img data-car="ferrari" alt="فيراري بوروسانجوي صفرا"></div>
+      <div class="bd"><div class="tag">FERRARI</div><h3>بوروسانجوي</h3>
+        <div class="meta"><span>اللون <b>أصفر</b></span><span><b>تواصل للسعر</b></span></div></div>
+    </article>
+    <article class="card" data-t="sport">
+      <div class="ph"><img data-car="porsche" alt="بورشه 911 فضي"></div>
+      <div class="bd"><div class="tag">PORSCHE</div><h3>911 كاريرا</h3>
+        <div class="meta"><span>اللون <b>فضي</b></span><span><b>تواصل للسعر</b></span></div></div>
+    </article>
+    <article class="card" data-t="suv">
+      <div class="ph"><img data-car="g63" alt="مرسيدس G63 أبيض"></div>
+      <div class="bd"><div class="tag">MERCEDES-AMG</div><h3>G 63</h3>
+        <div class="meta"><span>اللون <b>أبيض</b></span><span><b>تواصل للسعر</b></span></div></div>
+    </article>
+  </div>
+</section>
+
+<section class="block" id="visit">
+  <div class="visit">
+    <div class="ph"><img id="facadeShot" alt="واجهة معرض موليير أوتو"></div>
+    <div>
+      <div class="eyebrow">زورنا في المعرض</div>
+      <h2>العربية أحلى<br>على الطبيعة</h2>
+      <div class="info">
+        <div><span>العنوان</span><b>الدوحة، قطر [يُضاف]</b></div>
+        <div><span>مواعيد العمل</span><b>[يُضاف]</b></div>
+        <div><span>تليفون / واتساب</span><b dir="ltr">[يُضاف]</b></div>
+      </div>
+      <div class="row" style="max-width:420px">
+        <a class="btn wa" href="#">كلمنا واتساب</a>
+        <a class="btn" href="#">افتح الخريطة</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© موليير أوتو</span>
+  <span>نموذج تجريبي ثلاثي الأبعاد</span>
+  <span class="credits" dir="ltr">3D models: “2022 McLaren 765LT Spider” by <a href="https://sketchfab.com/ddiaz-design">Ddiaz Design</a> ·
+  “Cavallo Purosangue” by <a href="https://sketchfab.com/Car2022">GT Cars: Hyperspeed</a> ·
+  “2019 Porsche 911 Carrera S Cabriolet (992)” by <a href="https://sketchfab.com/ddiaz-design">Ddiaz Design</a> ·
+  “Mercedes-Benz G-Class G63 AMG” by <a href="https://sketchfab.com/pranav27">pranav27</a> — via Sketchfab, licensed under <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; colours changed</span>
+</footer>
+
+<script type="module">
+import { init, renderThumbs, loadRealCars } from "./js/showroom.js";
+
+const STOPS = [0, 0.34, 0.66, 0.95];
+const tour = document.getElementById("tour");
+const scenes = [...document.querySelectorAll(".scene")];
+const railBtns = [...document.querySelectorAll("#rail button")];
+const hint = document.getElementById("hint");
+const prog = document.getElementById("prog");
+const nav = document.getElementById("nav");
+
+function getProgress() {
+  const span = tour.offsetHeight - innerHeight;
+  return Math.min(1, Math.max(0, -tour.getBoundingClientRect().top / span));
+}
+function ui() {
+  const p = getProgress();
+  scenes.forEach(s => s.classList.toggle("on", p >= +s.dataset.from && p < +s.dataset.to));
+  let active = 0;
+  STOPS.forEach((sp, k) => { if (p >= sp - 0.12) active = k; });
+  railBtns.forEach((b, k) => b.classList.toggle("on", k === active));
+  hint.style.opacity = p < 0.03 ? 1 : 0;
+  prog.style.width = (p * 100).toFixed(2) + "%";
+  nav.classList.toggle("solid", tour.getBoundingClientRect().bottom < 80);
+}
+
+function goTo(k) {
+  const span = tour.offsetHeight - innerHeight;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scrollTo({ top: tour.offsetTop + STOPS[k] * span, behavior: reduce ? "auto" : "smooth" });
+}
+document.querySelectorAll("[data-go]").forEach(el =>
+  el.addEventListener("click", e => { e.preventDefault(); goTo(+el.dataset.go); }));
+
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".card").forEach(c =>
+    c.classList.toggle("hide", b.dataset.f !== "all" && c.dataset.t !== b.dataset.f));
+});
+
+const { facadeShot } = await init({ getProgress, onFrame: ui });
+document.getElementById("facadeShot").src = facadeShot;
+document.getElementById("ldBar").style.width = "100%";
+setTimeout(() => document.getElementById("loader").classList.add("done"), 250);
+
+const fillThumbs = () => {
+  const thumbs = renderThumbs(["mclaren", "ferrari", "porsche", "g63"]);
+  document.querySelectorAll("img[data-car]").forEach(img => img.src = thumbs[img.dataset.car]);
+};
+loadRealCars().then(fillThumbs);
+</script>
+</body>
+</html>
